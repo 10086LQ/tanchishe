@@ -1,0 +1,392 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #f5f5f5;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+h1 {
+    text-align: center;
+    color: #333;
+    margin-bottom: 30px;
+    font-size: 2.5em;
+}
+
+h2 {
+    color: #333;
+    margin-bottom: 15px;
+    font-size: 1.3em;
+}
+
+/* 视频容器 */
+.video-container {
+    position: relative;
+    background: #000;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    margin-bottom: 30px;
+}
+
+.video-container:hover .custom-controls {
+    opacity: 1;
+}
+
+/* 全屏时的容器样式 */
+.video-container:fullscreen,
+.video-container:-webkit-full-screen,
+.video-container:-moz-full-screen,
+.video-container:-ms-fullscreen {
+    width: 100vw !important;
+    height: 100vh !important;
+    border-radius: 0;
+    padding: 0;
+    margin: 0;
+}
+
+.video-container:fullscreen #videoPlayer,
+.video-container:-webkit-full-screen #videoPlayer,
+.video-container:-moz-full-screen #videoPlayer,
+.video-container:-ms-fullscreen #videoPlayer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    object-fit: cover;
+    z-index: 1;
+}
+
+.video-container:fullscreen .custom-controls,
+.video-container:-webkit-full-screen .custom-controls,
+.video-container:-moz-full-screen .custom-controls,
+.video-container:-ms-fullscreen .custom-controls {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+}
+
+#videoPlayer {
+    width: 100%;
+    display: block;
+    cursor: pointer;
+}
+
+/* 自定义控件 */
+.custom-controls {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+    padding: 20px 15px 10px;
+    opacity: 0;
+    transition: opacity 0.3s;
+    z-index: 10;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 5px;
+    background: rgba(255,255,255,0.3);
+    border-radius: 3px;
+    cursor: pointer;
+    margin-bottom: 10px;
+}
+
+.progress-filled {
+    height: 100%;
+    background: #fff;
+    border-radius: 3px;
+    width: 0%;
+    transition: width 0.1s;
+}
+
+.controls-bottom {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.control-btn {
+    background: transparent;
+    border: none;
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+    padding: 5px 10px;
+    transition: transform 0.2s;
+}
+
+.control-btn:hover {
+    transform: scale(1.1);
+}
+
+.time-display {
+    color: white;
+    font-size: 14px;
+    margin-left: 5px;
+}
+
+.volume-slider {
+    width: 80px;
+    margin-left: auto;
+}
+
+input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    background: rgba(255,255,255,0.3);
+    height: 5px;
+    border-radius: 3px;
+    outline: none;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 15px;
+    height: 15px;
+    background: white;
+    cursor: pointer;
+    border-radius: 50%;
+}
+
+input[type="range"]::-moz-range-thumb {
+    width: 15px;
+    height: 15px;
+    background: white;
+    cursor: pointer;
+    border-radius: 50%;
+    border: none;
+}
+
+/* 选项弹窗 */
+.question-overlay {
+    position: absolute;
+    bottom: 60px;
+    left: 0;
+    right: 0;
+    background: transparent;
+    padding: 30px;
+    transition: all 0.3s ease;
+    z-index: 2147483647;
+    pointer-events: none;
+}
+
+.question-overlay > * {
+    pointer-events: auto;
+}
+
+/* 全屏模式下的样式 */
+.video-container:fullscreen .question-overlay,
+.video-container:-webkit-full-screen .question-overlay,
+.video-container:-moz-full-screen .question-overlay,
+.video-container:-ms-fullscreen .question-overlay {
+    position: fixed;
+    bottom: 80px;
+    left: 0;
+    right: 0;
+    z-index: 200;
+}
+
+.question-overlay.hidden {
+    display: none;
+}
+
+.question-box {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+#questionTitle {
+    color: #000;
+    margin-bottom: 20px;
+    font-size: 1.5em;
+    text-align: center;
+    font-weight: bold;
+    text-shadow: 2px 2px 4px rgba(255,255,255,0.8);
+}
+
+.options-container {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+.option-btn {
+    background: rgba(255, 255, 255, 0.95);
+    color: #000;
+    border: 2px solid #333;
+    padding: 20px;
+    font-size: 1.1em;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: bold;
+}
+
+.option-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    background: rgba(255, 255, 255, 1);
+}
+
+.option-btn:active {
+    transform: translateY(0);
+}
+
+/* 配置面板 */
+.config-panel, .nodes-panel, .results-panel {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    margin-bottom: 20px;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    color: #555;
+    font-weight: 600;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 10px;
+    border: 2px solid #ddd;
+    border-radius: 5px;
+    font-size: 1em;
+    transition: border-color 0.3s;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: #333;
+}
+
+.btn-primary {
+    background: #fff;
+    color: #333;
+    border: 2px solid #333;
+    padding: 12px 30px;
+    font-size: 1.1em;
+    border-radius: 5px;
+    cursor: pointer;
+    width: 100%;
+    font-weight: bold;
+    transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    background: #f0f0f0;
+}
+
+/* 节点列表 */
+.nodes-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.node-item {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 8px;
+    border-left: 4px solid #333;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.node-info {
+    flex: 1;
+}
+
+.node-time {
+    font-weight: bold;
+    color: #333;
+    font-size: 1.1em;
+}
+
+.node-question {
+    color: #666;
+    margin-top: 5px;
+}
+
+.btn-delete {
+    background: #dc3545;
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.3s ease;
+}
+
+.btn-delete:hover {
+    background: #c82333;
+}
+
+/* 结果日志 */
+.results-log {
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.result-item {
+    background: #f8f9fa;
+    padding: 12px;
+    border-radius: 5px;
+    margin-bottom: 10px;
+    border-left: 4px solid #28a745;
+}
+
+.result-time {
+    font-weight: bold;
+    color: #28a745;
+}
+
+.result-answer {
+    color: #666;
+    margin-top: 5px;
+}
+
+.empty-message {
+    text-align: center;
+    color: #999;
+    padding: 20px;
+    font-style: italic;
+}
+
+
+@media (max-width: 768px) {
+    .options-container {
+        grid-template-columns: 1fr;
+    }
+    
+    h1 {
+        font-size: 1.8em;
+    }
+}
